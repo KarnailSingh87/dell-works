@@ -227,6 +227,7 @@
         </div>
         <button id="generateBtn">Generate Video for Review</button>
         <button id="directUploadBtn" class="btn-success">Generate &amp; Direct Upload to YouTube</button>
+        <button id="uploadNowBtn">Upload Now (Auto-Trending)</button>
         <div id="genStatus" class="status"></div>
       </div>
 
@@ -263,6 +264,7 @@
     const privacyEl = document.getElementById('privacy');
     const generateBtn = document.getElementById('generateBtn');
     const directUploadBtn = document.getElementById('directUploadBtn');
+    const uploadNowBtn = document.getElementById('uploadNowBtn');
     const genStatus = document.getElementById('genStatus');
 
     const previewEmpty = document.getElementById('previewEmpty');
@@ -395,6 +397,29 @@
 
     generateBtn.onclick = () => runGeneration(false);
     directUploadBtn.onclick = () => runGeneration(true);
+
+    uploadNowBtn.onclick = async () => {
+      uploadNowBtn.disabled = true;
+      genStatus.className = 'status';
+      genStatus.textContent = 'Fetching trending topic & uploading Short now...';
+      try {
+        const res = await fetch('/trigger-cycle', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ region: regionEl.value, voice: voiceEl.value, privacyStatus: privacyEl.value })
+        });
+        const data = await res.json();
+        if (!res.ok || data.success === false) throw new Error(data.error || 'Trigger failed');
+        genStatus.className = 'status ok';
+        genStatus.textContent = data.message || 'Trending Short triggered! Uploading in background.';
+        loadRecentVideos();
+      } catch (err) {
+        genStatus.className = 'status error';
+        genStatus.textContent = err.message;
+      } finally {
+        uploadNowBtn.disabled = false;
+      }
+    };
 
     uploadBtn.onclick = async () => {
       if (!currentVideo || !currentVideo.videoId) return;
