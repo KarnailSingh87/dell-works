@@ -28,7 +28,9 @@ const Auth = require('./models/Auth');
 
 const app = express();
 app.use(express.json());
-app.use(express.static('public'));
+const publicDir = path.join(__dirname, '..', 'public');
+app.use(express.static(publicDir));
+app.get('/', (req, res) => res.sendFile(path.join(publicDir, 'index.html')));
 app.use('/uploads', express.static(path.resolve('uploads')));
 
 // Ensure required directories exist (skip/ignore on read-only serverless filesystems like Vercel)
