@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ShortsForge AI • Automated YouTube Shorts Studio</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet">
+    <style>
+        :root {
+            --bg: #070a12;
+            --surface: #0f172a;
+            --surface-card: rgba(15, 23, 42, 0.75);
+            --surface-border: rgba(255, 255, 255, 0.08);
+            --primary: #38bdf8;
+            --primary-glow: rgba(56, 189, 248, 0.35);
+            --accent: #f43f5e;
+            --accent-glow: rgba(244, 63, 94, 0.35);
+            --success: #10b981;
+            --warning: #f59e0b;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            background-color: var(--bg);
+            background-image: 
+                radial-gradient(at 0% 0%, rgba(56, 189, 248, 0.1) 0px, transparent 50%),
+                radial-gradient(at 100% 100%, rgba(168, 85, 247, 0.1) 0px, transparent 50%);
+            color: var(--text-main);
+            font-family: 'Plus Jakarta Sans', sans-serif;
+            min-height: 100vh;
+            line-height: 1.5;
+        }
+
+        /* NAVBAR */
+        .navbar {
+            padding: 16px 36px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: rgba(7, 10, 18, 0.85);
+            backdrop-filter: blur(16px);
+            border-bottom: 1px solid var(--surface-border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            text-decoration: none;
+            color: inherit;
+        }
+
+        .brand-icon {
+            width: 38px;
+            height: 38px;
+            border-radius: 12px;
+            background: linear-gradient(135deg, var(--primary), var(--accent));
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            box-shadow: 0 0 20px var(--primary-glow);
+        }
+
+        .brand-title {
+            font-family: 'Space Grotesk', sans-serif;
+            font-weight: 700;
+            font-size: 20px;
+            letter-spacing: -0.5px;
+        }
+
+        .brand-badge {
+            background: rgba(56, 189, 248, 0.15);
+            color: var(--primary);
+            font-size: 11px;
+            padding: 3px 8px;
+            border-radius: 6px;
+            font-weight: 700;
+            margin-left: 6px;
+            border: 1px solid rgba(56, 189, 248, 0.3);
+        }
+
+        .nav-actions {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .yt-status-card {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            padding: 7px 16px;
+            border-radius: 30px;
+            background: rgba(255, 255, 255, 0.04);
+            border: 1px solid var(--surface-border);
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .yt-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: #ef4444;
+            box-shadow: 0 0 10px #ef4444;
+        }
+
+        .yt-dot.connected {
+            background: var(--success);
+            box-shadow: 0 0 10px var(--success);
+        }
+
+        .btn-auth {
+            background: #ef4444;
+            color: #fff;
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 700;
+            text-decoration: none;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            transition: all 0.2s;
+        }
+        .btn-auth:hover { opacity: 0.9; transform: scale(1.02); }
+
+        /* CONTAINER */
+        .container {
+            max-width: 1280px;
+            margin: 28px auto;
+            padding: 0 24px;
+        }
+
+        /* STATS */
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 16px;
+            margin-bottom: 24px;
+        }
+
+        .stat-card {
+            background: var(--surface-card);
+            backdrop-filter: blur(12px);
+            border: 1px solid var(--surface-border);
+            padding: 18px 22px;
+            border-radius: 16px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .stat-card::after {
+            content: '';
+            position: absolute;
+            top: 0; left: 0; right: 0; height: 2px;
+            background: linear-gradient(90deg, transparent, var(--primary), transparent);
+            opacity: 0.4;
+        }
+
+        .stat-label {
+            font-size: 12px;
+            font-weight: 600;
+            color: var(--text-muted);
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .stat-value {
+            font-family: 'Space Grotesk', sans-serif;
+            font-size: 28px;
+            font-weight: 700;
+            color: #fff;
+        }
+
+        .stat-sub {
+            font-size: 12px;
+            color: var(--primary);
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        /* 2-COLUMN MAIN LAYOUT */
+        .main-layout {
+            display: grid;
+            grid-template-columns: 1.15fr 0.85fr;
+            gap: 28px;
+            align-items: start;
+        }
+
+        @media (max-width: 1024px) {
+            .main-layout { grid-template-columns: 1fr; }
+        }
+
+        /* STUDIO CARD */
+        .studio-card {
+            background: var(--surface-card);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--surface-border);
+            border-radius: 20px;
+            padding: 26px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+        }
+
+        /* STUDIO TABS */
+        .studio-tabs {
+            display: flex;
+            gap: 10px;
+            background: rgba(15, 23, 42, 0.6);
+            padding: 6px;
+            border-radius: 14px;
+            border: 1px solid var(--surface-border);
+            margin-bottom: 22px;
+            flex-wrap: wrap;
+        }
+
+        .tab-btn {
+            flex: 1;
+            min-width: 150px;
+            padding: 12px 16px;
+            border-radius: 10px;
+            border: none;
+            background: transparent;
+            color: var(--text-muted);
+            font-size: 13.5px;
+            font-weight: 700;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+            transition: all 0.2s;
+        }
+
+        .tab-btn.active {
+            background: linear-gradient(135deg, rgba(56, 189, 248, 0.2), rgba(168, 85, 247, 0.2));
+            color: #fff;
+            border: 1px solid rgba(56, 189, 248, 0.4);
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2);
+        }
+
+        /* FORM CONTROLS */
+        .form-control {
+            background: rgba(15, 23, 42, 0.9);
+            border: 1px solid var(--surface-border);
+            border-radius: 12px;
+            color: #fff;
+            padding: 12px 16px;
+            font-size: 14px;
+            font-family: inherit;
+            outline: none;
+            transition: border-color 0.2s;
+            width: 100%;
+        }
+
+        .form-control:focus {
+            border-color: var(--primary);
+        }
+
+        .btn-chip {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            color: var(--text-muted);
+            padding: 7px 14px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s;
+        }
+        .btn-chip:hover {
+            color: #fff;
+            border-color: var(--primary);
+            background: rgba(56, 189, 248, 0.1);
+        }
+
+        .btn-action {
+            width: 100%;
+            padding: 16px 24px;
+            border-radius: 12px;
+            border: none;
+            font-size: 15px;
+            font-weight: 800;
+            letter-spacing: 0.5px;
+            cursor: pointer;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 10px;
+            transition: all 0.2s;
+        }
+        .btn-action:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.1);
+        }
+
+        /* STATUS TRACKER */
+        .status-tracker {
+            display: none;
+            align-items: center;
+            gap: 12px;
+            margin-top: 18px;
+            padding: 14px 18px;
+            border-radius: 12px;
+            background: rgba(56, 189, 248, 0.1);
+            border: 1px solid rgba(56, 189, 248, 0.3);
+            font-size: 13.5px;
+            font-weight: 600;
+            color: var(--primary);
+        }
+
+        .spinner {
+            width: 18px;
+            height: 18px;
+            border: 3px solid rgba(56, 189, 248, 0.3);
+            border-top-color: var(--primary);
+            border-radius: 50%;
+            animation: spin 0.8s linear infinite;
+        }
+
+        @keyframes spin { to { transform: rotate(360deg); } }
+
+        /* RIGHT PANEL: PLAYER & HISTORY */
+        .right-panel {
+            display: flex;
+            flex-direction: column;
+            gap: 24px;
+        }
+
+        .player-card {
+            background: var(--surface-card);
+            border: 1px solid var(--surface-border);
+            border-radius: 20px;
+            padding: 22px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .phone-frame {
+            width: 250px;
+            height: 444px;
+            border-radius: 24px;
+            background: #000;
+            border: 3px solid rgba(255, 255, 255, 0.15);
+            overflow: hidden;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.6);
+            position: relative;
+        }
+
+        .phone-frame video {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .history-card {
+            background: var(--surface-card);
+            border: 1px solid var(--surface-border);
+            border-radius: 20px;
+            padding: 22px;
+            max-height: 480px;
+            overflow-y: auto;
+        }
+
+        .history-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 16px;
+        }
+
+        .video-item {
+            display: flex;
+            align-items: center;
+            gap: 14px;
+            padding: 12px;
+            border-radius: 12px;
+            background: rgba(15, 23, 42, 0.5);
+            border: 1px solid var(--surface-border);
+            margin-bottom: 10px;
+            transition: all 0.2s;
+        }
+        .video-item:hover { border-color: rgba(56, 189, 248, 0.4); }
+
+        .video-thumb {
+            width: 44px;
+            height: 78px;
+            background: #000;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            flex-shrink: 0;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- NAVBAR -->
+    <nav class="navbar">
+        <a href="/" class="brand">
+            <div class="brand-icon">⚡️</div>
+            <div class="brand-title">ShortsForge <span style="font-weight: 400; color: var(--text-muted);">AI</span></div>
+            <span class="brand-badge">STUDIO</span>
+        </a>
+
+        <div class="nav-actions">
+            <div class="yt-status-card">
+                <div class="yt-dot" id="ytStatusDot"></div>
+                <span id="ytChannelName">Checking YouTube...</span>
+            </div>
+            <a href="/auth/youtube" class="btn-auth" id="ytAuthBtn">Connect Channel</a>
+        </div>
+    </nav>
+
+    <div class="container">
+        <!-- STATS -->
+        <div class="stats-grid">
+            <div class="stat-card">
+                <div class="stat-label">Total Shorts Produced</div>
+                <div class="stat-value" id="statShortsCount">0</div>
+                <div class="stat-sub">⚡️ 1080x1920 9:16 Vertical</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">YouTube Uploads</div>
+                <div class="stat-value" id="statUploadedCount">0</div>
+                <div class="stat-sub">🚀 Direct Auto-Upload with #Shorts</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Copyright Protection</div>
+                <div class="stat-value" style="color: var(--success);">100% Pure</div>
+                <div class="stat-sub">🛡️ 0 Claims • 0 Strikes Guarantee</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-label">Auto-Scheduler</div>
+                <div class="stat-value" style="color: var(--primary);">Active</div>
+                <div class="stat-sub">⏰ 4 Peak Daily Viral Slots</div>
+            </div>
+        </div>
+
+        <!-- MAIN STUDIO 2-COLUMN -->
+        <div class="main-layout">
+            
+            <!-- LEFT COLUMN: STUDIO CONTROLS -->
+            <div class="studio-card">
+
+                <!-- CLEAN TABS -->
+                <div class="studio-tabs">
+                    <button class="tab-btn active" id="tabCartoon" onclick="switchStudioTab('cartoon')">
+                        <span>🎨</span> Cartoon Story (Chiku)
+                    </button>
+                    <button class="tab-btn" id="tabViral" onclick="switchStudioTab('viral')">
+                        <span>⚡️</span> Viral AI Shorts
+                    </button>
+                    <button class="tab-btn" id="tabDoc" onclick="switchStudioTab('doc')">
+                        <span>🌐</span> Investigative Doc
+                    </button>
+                </div>
+
+                <!-- TAB 1: CARTOON STORY STUDIO ('NOT YOUR TYPE' STYLE) -->
+                <div id="sectionCartoon">
+                    <div style="margin-bottom: 18px;">
+                        <h3 style="font-size: 19px; font-weight: 800; color: #c084fc; display: flex; align-items: center; gap: 8px;">
+                            <span>🎨</span> 100-Part Cartoon Story Engine (Chiku)
+                        </h3>
+                        <p style="font-size: 13px; color: var(--text-muted); margin-top: 3px;">
+                            'Not Your Type' style comedy for Indian kids: Expressive avatar reactions, relatable school dilemmas, and sequential Part numbering with cliffhangers.
+                        </p>
+                    </div>
+
+                    <!-- SAGA PICKER -->
+                    <div style="margin-bottom: 16px;">
+                        <label style="display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; text-transform: uppercase;">
+                            Select Story Saga (20 Sagas Available):
+                        </label>
+                        <select id="cartoonSagaSelect" class="form-control" onchange="onCartoonSagaChange()">
+                            <option value="">Loading 20 cartoon sagas...</option>
+                        </select>
+                    </div>
+
+                    <!-- PART SELECTOR PILLS -->
+                    <div style="background: rgba(15, 23, 42, 0.7); padding: 14px; border-radius: 14px; border: 1px solid var(--surface-border); margin-bottom: 16px;">
+                        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 10px;">
+                            <span style="font-size: 13px; font-weight: 700; color: #fff;" id="selectedSagaInfo">Saga 1: When Mom Found My Fake Report Card</span>
+                            <span style="font-size: 12px; color: #facc15; font-weight: 700;" id="selectedSagaHindi">जब मम्मी ने पकड़ी मेरी नकली रिपोर्ट कार्ड</span>
+                        </div>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="partsContainer">
+                            <!-- Part Chips injected by JS -->
+                        </div>
+                    </div>
+
+                    <!-- EPISODE DETAILS CARD -->
+                    <div style="background: rgba(30, 41, 59, 0.45); border-left: 4px solid #c084fc; border-radius: 12px; padding: 14px 16px; margin-bottom: 20px;">
+                        <div style="font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 4px;" id="partPreviewTitle">Part 1 of 5</div>
+                        <div style="font-size: 13px; color: #cbd5e1; margin-bottom: 6px;" id="partPreviewHook">Loading episode hook...</div>
+                        <div style="font-size: 12px; color: #facc15; font-weight: 600;" id="partPreviewCliff">Cliffhanger: Subscribe for Part 2!</div>
+                    </div>
+
+                    <!-- VOICE & CONTROLS -->
+                    <div style="display: flex; gap: 12px; margin-bottom: 18px; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 200px;">
+                            <label style="display: block; font-size: 11px; font-weight: 700; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase;">Character Voice</label>
+                            <select id="cartoonVoiceSelect" class="form-control">
+                                <option value="hi-IN-MadhurNeural" selected>🎙️ Madhur (Energetic Indian Boy - Chiku)</option>
+                                <option value="en-IN-PrabhatNeural">🎙️ Prabhat (Hinglish/Indian English)</option>
+                                <option value="hi-IN-SwaraNeural">🎙️ Swara (Hindi Female - Sister/Mom)</option>
+                            </select>
+                        </div>
+                        <div style="flex: 1; min-width: 140px;">
+                            <label style="display: block; font-size: 11px; font-weight: 700; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase;">Upload Mode</label>
+                            <select id="cartoonPrivacySelect" class="form-control">
+                                <option value="public" selected>Public</option>
+                                <option value="unlisted">Unlisted</option>
+                                <option value="private">Private</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- ACTION BUTTONS -->
+                    <div style="display: grid; grid-template-columns: 1.2fr 1fr; gap: 12px;">
+                        <button class="btn-action" id="btnRenderPart" style="background: linear-gradient(135deg, #a855f7, #ec4899); box-shadow: 0 0 25px rgba(168, 85, 247, 0.4); color: #fff;" onclick="generateCartoonPartNow()">
+                            <span>🎬</span> RENDER THIS PART NOW
+                        </button>
+                        <button class="btn-action" style="background: linear-gradient(135deg, #f43f5e, #fb923c); color: #fff; font-size: 13.5px;" onclick="batchGenerateCartoonSagaNow()">
+                            <span>⚡️</span> BATCH SAGA (PARTS 1-5)
+                        </button>
+                    </div>
+                </div>
+
+                <!-- TAB 2: VIRAL AI TREND SHORTS -->
+                <div id="sectionViral" style="display: none;">
+                    <div style="margin-bottom: 18px;">
+                        <h3 style="font-size: 19px; font-weight: 800; color: #38bdf8; display: flex; align-items: center; gap: 8px;">
+                            <span>⚡️</span> Viral AI Shorts Creator
+                        </h3>
+                        <p style="font-size: 13px; color: var(--text-muted); margin-top: 3px;">
+                            Type any topic or pick a live trending story. Automatically writes viral script, generates realistic visuals, and uploads to YouTube!
+                        </p>
+                    </div>
+
+                    <!-- QUICK SUGGESTIONS -->
+                    <div style="margin-bottom: 14px;">
+                        <div style="font-size: 11.5px; font-weight: 700; color: #94a3b8; margin-bottom: 8px; text-transform: uppercase;">
+                            Live Trending Suggestions (Click to Fill):
+                        </div>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;" id="quickSuggestionsContainer">
+                            <button type="button" class="btn-chip" onclick="setViralTopic('ISRO Next Generation Space Station')">🚀 ISRO Space Station</button>
+                            <button type="button" class="btn-chip" onclick="setViralTopic('Quantum AI Supercomputing Breakthrough')">🤖 Quantum AI</button>
+                            <button type="button" class="btn-chip" onclick="setViralTopic('Unbelievable Minecraft World Record')">🎮 Gaming World Record</button>
+                            <button type="button" class="btn-chip" onclick="setViralTopic('Deep Ocean Hidden Creatures')">🌊 Deep Ocean Secrets</button>
+                        </div>
+                    </div>
+
+                    <!-- TOPIC INPUT -->
+                    <div style="margin-bottom: 16px;">
+                        <label style="display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; text-transform: uppercase;">
+                            Video Topic / Headline:
+                        </label>
+                        <input type="text" id="viralTopicInput" class="form-control" style="font-size: 15px;" placeholder="Type any topic (e.g. Space, Cricket, Supercars, AI, Mumbai...)" value="ISRO Next Generation Space Station" />
+                    </div>
+
+                    <div style="display: flex; gap: 12px; margin-bottom: 20px; flex-wrap: wrap;">
+                        <div style="flex: 1; min-width: 200px;">
+                            <label style="display: block; font-size: 11px; font-weight: 700; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase;">Voiceover</label>
+                            <select id="viralVoiceSelect" class="form-control">
+                                <option value="en-IN-PrabhatNeural" selected>Prabhat (Indian English - Anchor)</option>
+                                <option value="hi-IN-MadhurNeural">Madhur (Hindi Male)</option>
+                                <option value="en-IN-NeerjaNeural">Neerja (Indian English - Female)</option>
+                            </select>
+                        </div>
+                        <div style="flex: 1; min-width: 140px;">
+                            <label style="display: block; font-size: 11px; font-weight: 700; color: #94a3b8; margin-bottom: 4px; text-transform: uppercase;">Privacy</label>
+                            <select id="viralPrivacySelect" class="form-control">
+                                <option value="public" selected>Public</option>
+                                <option value="unlisted">Unlisted</option>
+                                <option value="private">Private</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <button class="btn-action" style="background: linear-gradient(135deg, #0284c7, #38bdf8); box-shadow: 0 0 25px rgba(56, 189, 248, 0.4); color: #fff;" onclick="generateViralTrendShortNow()">
+                        <span>✨</span> GENERATE & AUTO-UPLOAD VIRAL SHORT
+                    </button>
+                </div>
+
+                <!-- TAB 3: INVESTIGATIVE DOCUMENTARY -->
+                <div id="sectionDoc" style="display: none;">
+                    <div style="margin-bottom: 18px;">
+                        <h3 style="font-size: 19px; font-weight: 800; color: #fbbf24; display: flex; align-items: center; gap: 8px;">
+                            <span>🌐</span> Deep-Dive Documentary Shorts (1–2 Min)
+                        </h3>
+                        <p style="font-size: 13px; color: var(--text-muted); margin-top: 3px;">
+                            Investigative historical & scientific mysteries with satellite overlays, blueprints, and smooth camera motion.
+                        </p>
+                    </div>
+
+                    <div style="margin-bottom: 14px;">
+                        <div style="font-size: 11.5px; font-weight: 700; color: #94a3b8; margin-bottom: 8px; text-transform: uppercase;">
+                            Mystery Topics:
+                        </div>
+                        <div style="display: flex; gap: 8px; flex-wrap: wrap;">
+                            <button type="button" class="btn-chip" onclick="setDocTopic('Siliguri Corridor Geopolitics')">🇮🇳 Siliguri Corridor</button>
+                            <button type="button" class="btn-chip" onclick="setDocTopic('Bermuda Triangle')">🌊 Bermuda Triangle</button>
+                            <button type="button" class="btn-chip" onclick="setDocTopic('Mohenjo Daro Mystery')">🏛️ Mohenjo Daro</button>
+                            <button type="button" class="btn-chip" onclick="setDocTopic('Antarctica Secrets')">❄️ Antarctica Secrets</button>
+                        </div>
+                    </div>
+
+                    <div style="margin-bottom: 16px;">
+                        <label style="display: block; font-size: 12px; font-weight: 700; color: #cbd5e1; margin-bottom: 6px; text-transform: uppercase;">
+                            Documentary Subject:
+                        </label>
+                        <input type="text" id="docTopicInput" class="form-control" style="font-size: 15px;" value="Siliguri Corridor Geopolitics" />
+                    </div>
+
+                    <button class="btn-action" style="background: linear-gradient(135deg, #d97706, #f59e0b); box-shadow: 0 0 25px rgba(245, 158, 11, 0.4); color: #000;" onclick="generateDocumentaryShortNow()">
+                        <span>✨</span> GENERATE INVESTIGATIVE SHORT
+                    </button>
+                </div>
+
+                <!-- LIVE PROGRESS TRACKER -->
+                <div class="status-tracker" id="statusTracker">
+                    <div class="spinner"></div>
+                    <span id="trackerMessage">Processing...</span>
+                </div>
+
+            </div>
+
+            <!-- RIGHT COLUMN: 9:16 PLAYER & RECENT SHORTS -->
+            <div class="right-panel">
+
+                <!-- PLAYER CARD -->
+                <div class="player-card">
+                    <div style="display: flex; justify-content: space-between; width: 100%; margin-bottom: 14px; align-items: center;">
+                        <span style="font-size: 13.5px; font-weight: 700; color: #fff;">Active Short Preview</span>
+                        <span style="font-size: 11px; color: var(--primary); font-weight: 700;">1080x1920 9:16</span>
+                    </div>
+
+                    <div class="phone-frame">
+                        <video id="previewVideo" controls autoplay muted loop playsinline>
+                            <source src="" type="video/mp4">
+                        </video>
+                    </div>
+
+                    <div style="text-align: center; margin-top: 14px; width: 100%;">
+                        <h4 id="playerTitle" style="font-size: 14px; font-weight: 700; color: #fff; margin-bottom: 4px;">Select a video to preview</h4>
+                        <p id="playerSubtitle" style="font-size: 12px; color: var(--text-muted); margin-bottom: 10px;">Ready for YouTube playback</p>
+                        <button id="unmuteBtn" class="btn-chip" onclick="toggleMute()" style="background: rgba(56, 189, 248, 0.15); border-color: var(--primary); color: #fff;">
+                            🔊 Unmute Sound
+                        </button>
+                    </div>
+                </div>
+
+                <!-- RECENT SHORTS FEED -->
+                <div class="history-card">
+                    <div class="history-header">
+                        <h4 style="font-size: 15px; font-weight: 700; color: #fff;">Recent Shorts</h4>
+                        <button class="btn-chip" onclick="loadVideos()" style="font-size: 11px; padding: 4px 8px;">🔄 Refresh</button>
+                    </div>
+                    <div id="videoListContainer">
+                        <div style="color: var(--text-muted); font-size: 13px;">Loading video history...</div>
+                    </div>
+                </div>
+
+            </div>
+
+        </div>
+    </div>
+
+    <!-- JAVASCRIPT -->
+    <script>
+        let currentTab = 'cartoon';
+        let globalCartoonSagas = [];
+        let currentSelectedSagaId = 'saga-01';
+        let currentSelectedPartNum = 1;
+
+        // Switch Tabs
+        function switchStudioTab(tab) {
+            currentTab = tab;
+            ['tabCartoon', 'tabViral', 'tabDoc'].forEach(id => {
+                document.getElementById(id).classList.remove('active');
+            });
+            document.getElementById('sectionCartoon').style.display = 'none';
+            document.getElementById('sectionViral').style.display = 'none';
+            document.getElementById('sectionDoc').style.display = 'none';
+
+            if (tab === 'cartoon') {
+                document.getElementById('tabCartoon').classList.add('active');
+                document.getElementById('sectionCartoon').style.display = 'block';
+            } else if (tab === 'viral') {
+                document.getElementById('tabViral').classList.add('active');
+                document.getElementById('sectionViral').style.display = 'block';
+            } else if (tab === 'doc') {
+                document.getElementById('tabDoc').classList.add('active');
+                document.getElementById('sectionDoc').style.display = 'block';
+            }
+        }
+
+        function setViralTopic(t) { document.getElementById('viralTopicInput').value = t; }
+        function setDocTopic(t) { document.getElementById('docTopicInput').value = t; }
+
+        // YouTube Status Check
+        async function loadYouTubeStatus() {
+            try {
+                const res = await fetch('/status');
+                const data = await res.json();
+                const dot = document.getElementById('ytStatusDot');
+                const text = document.getElementById('ytChannelName');
+                const btn = document.getElementById('ytAuthBtn');
+
+                if (data.youtubeConnected) {
+                    dot.className = 'yt-dot connected';
+                    text.innerText = data.youtubeChannel ? `Channel: ${data.youtubeChannel}` : 'Connected';
+                    text.style.color = '#10b981';
+                    btn.innerText = 'Linked ✅';
+                    btn.style.background = 'rgba(16, 185, 129, 0.2)';
+                    btn.style.color = '#34d399';
+                    btn.style.pointerEvents = 'none';
+                } else {
+                    dot.className = 'yt-dot';
+                    text.innerText = 'YouTube Disconnected';
+                    text.style.color = '#ef4444';
+                    btn.innerText = 'Connect Channel';
+                    btn.style.background = '#ef4444';
+                    btn.style.pointerEvents = 'auto';
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        // Load Videos List
+        async function loadVideos() {
+            try {
+                const res = await fetch('/videos');
+                const videos = await res.json();
+                const container = document.getElementById('videoListContainer');
+                document.getElementById('statShortsCount').innerText = videos.length;
+                document.getElementById('statUploadedCount').innerText = videos.filter(v => v.status === 'uploaded').length;
+
+                if (!videos || videos.length === 0) {
+                    container.innerHTML = '<div style="color: var(--text-muted); font-size: 13px;">No videos generated yet. Click render to create your first short!</div>';
+                    return;
+                }
+
+                container.innerHTML = videos.map((v, i) => `
+                    <div class="video-item">
+                        <div class="video-thumb" onclick="playPreview('${v.videoPath}', '${escapeJs(v.title)}')">
+                            ▶️
+                        </div>
+                        <div style="flex: 1; min-width: 0;">
+                            <h5 style="font-size: 13px; font-weight: 700; color: #fff; margin-bottom: 2px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                                ${escapeHtml(v.title)}
+                            </h5>
+                            <div style="display: flex; gap: 8px; align-items: center; font-size: 11px; color: var(--text-muted);">
+                                <span>${v.duration || 15}s</span>
+                                <span style="color: ${v.status === 'uploaded' ? '#34d399' : '#38bdf8'}; font-weight: 700;">
+                                    ${v.status === 'uploaded' ? '🟢 Uploaded' : 'Ready'}
+                                </span>
+                                ${v.shortsUrl ? `<a href="${v.shortsUrl}" target="_blank" style="color: #ef4444; font-weight: 700; text-decoration: none;">Watch ↗</a>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+
+                // Autoplay latest video if player is empty
+                const player = document.getElementById('previewVideo');
+                if ((!player.src || player.src.endsWith('/')) && videos.length > 0) {
+                    playPreview(videos[0].videoPath, videos[0].title);
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function playPreview(src, title, autoplay = false) {
+            if (!src) return;
+            const player = document.getElementById('previewVideo');
+            player.src = src;
+            if (autoplay) {
+                player.play().catch(() => {});
+            }
+            document.getElementById('playerTitle').innerText = title || 'Active Short';
+            document.getElementById('playerSubtitle').innerText = '1080x1920 9:16 Vertical';
+        }
+
+        function toggleMute() {
+            const player = document.getElementById('previewVideo');
+            const btn = document.getElementById('unmuteBtn');
+            player.muted = !player.muted;
+            btn.innerText = player.muted ? '🔊 Unmute Sound' : '🔇 Mute Sound';
+        }
+
+        // ================= CARTOON STORY STUDIO =================
+        async function loadCartoonSagas() {
+            try {
+                const res = await fetch('/api/cartoon-sagas');
+                const data = await res.json();
+                if (data.success && data.sagas) {
+                    globalCartoonSagas = data.sagas;
+                    const select = document.getElementById('cartoonSagaSelect');
+                    select.innerHTML = data.sagas.map(s => `
+                        <option value="${s.sagaId}">
+                            Saga ${s.sagaNumber}: ${s.sagaTitle} (${s.hindiTitle})
+                        </option>
+                    `).join('');
+                    if (data.sagas.length > 0) {
+                        selectSaga(data.sagas[0].sagaId);
+                    }
+                }
+            } catch (e) {
+                console.error(e);
+            }
+        }
+
+        function onCartoonSagaChange() {
+            selectSaga(document.getElementById('cartoonSagaSelect').value);
+        }
+
+        function selectSaga(sagaId) {
+            currentSelectedSagaId = sagaId;
+            const saga = globalCartoonSagas.find(s => s.sagaId === sagaId);
+            if (!saga) return;
+
+            document.getElementById('selectedSagaInfo').innerText = `Saga ${saga.sagaNumber}: ${saga.sagaTitle}`;
+            document.getElementById('selectedSagaHindi').innerText = saga.hindiTitle;
+
+            const partsContainer = document.getElementById('partsContainer');
+            partsContainer.innerHTML = saga.parts.map(p => `
+                <button type="button" class="btn-chip" id="btnPart${p.partNumber}" onclick="selectCartoonPart(${p.partNumber})" style="${p.partNumber === currentSelectedPartNum ? 'background: rgba(168, 85, 247, 0.4); border-color: #c084fc; color: #fff; font-weight: 800;' : ''}">
+                    Part ${p.partNumber}: ${p.partTitle}
+                </button>
+            `).join('');
+
+            selectCartoonPart(1);
+        }
+
+        function selectCartoonPart(partNum) {
+            currentSelectedPartNum = partNum;
+            const saga = globalCartoonSagas.find(s => s.sagaId === currentSelectedSagaId);
+            if (!saga) return;
+
+            const part = saga.parts.find(p => p.partNumber === partNum);
+            if (!part) return;
+
+            for (let i = 1; i <= 5; i++) {
+                const btn = document.getElementById(`btnPart${i}`);
+                if (btn) {
+                    if (i === partNum) {
+                        btn.style.background = 'rgba(168, 85, 247, 0.4)';
+                        btn.style.borderColor = '#c084fc';
+                        btn.style.color = '#fff';
+                        btn.style.fontWeight = '800';
+                    } else {
+                        btn.style.background = '';
+                        btn.style.borderColor = '';
+                        btn.style.color = '';
+                        btn.style.fontWeight = '';
+                    }
+                }
+            }
+
+            document.getElementById('partPreviewTitle').innerText = `Part ${part.partNumber} of 5: ${part.partTitle}`;
+            document.getElementById('partPreviewHook').innerText = `"${part.hook}"`;
+            document.getElementById('partPreviewCliff').innerText = `Cliffhanger: "${part.cliffhanger}"`;
+            document.getElementById('btnRenderPart').innerHTML = `<span>🎬</span> RENDER PART ${part.partNumber} NOW`;
+        }
+
+        async function generateCartoonPartNow() {
+            const tracker = document.getElementById('statusTracker');
+            const trackerMsg = document.getElementById('trackerMessage');
+            tracker.style.display = 'flex';
+            trackerMsg.innerText = `Step 1/3: Drawing 2D avatar & synthesizing voiceover for Part ${currentSelectedPartNum}...`;
+
+            try {
+                setTimeout(() => { trackerMsg.innerText = `Step 2/3: Applying 'Not Your Type' kinetic subtitles, speedlines & sound cues...`; }, 4000);
+                setTimeout(() => { trackerMsg.innerText = `Step 3/3: Encoding 1080x1920 MP4 & uploading to YouTube...`; }, 12000);
+
+                const res = await fetch('/api/generate-cartoon-part', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sagaId: currentSelectedSagaId,
+                        partNumber: currentSelectedPartNum,
+                        voice: document.getElementById('cartoonVoiceSelect').value,
+                        privacyStatus: document.getElementById('cartoonPrivacySelect').value,
+                        autoUpload: true
+                    })
+                });
+
+                const data = await res.json();
+                if (data.success && data.result) {
+                    trackerMsg.innerText = `Part ${currentSelectedPartNum} Created!`;
+                    if (data.uploadResult && data.uploadResult.url) {
+                        trackerMsg.innerText = `LIVE on YouTube: ${data.uploadResult.url}`;
+                    }
+                    if (data.result.webVideoPath) {
+                        playPreview(data.result.webVideoPath, data.result.metadata.title, true);
+                    }
+                    loadVideos();
+                } else {
+                    trackerMsg.innerText = data.error || 'Generation notice';
+                }
+            } catch (err) {
+                trackerMsg.innerText = 'Failed: ' + err.message;
+            } finally {
+                setTimeout(() => { tracker.style.display = 'none'; }, 6000);
+            }
+        }
+
+        async function batchGenerateCartoonSagaNow() {
+            const saga = globalCartoonSagas.find(s => s.sagaId === currentSelectedSagaId);
+            if (!confirm(`Batch generate all 5 parts of "${saga.sagaTitle}" in sequential order?`)) return;
+
+            const tracker = document.getElementById('statusTracker');
+            const trackerMsg = document.getElementById('trackerMessage');
+            tracker.style.display = 'flex';
+            trackerMsg.innerText = `Queueing all 5 parts of "${saga.sagaTitle}" for background processing...`;
+
+            try {
+                const res = await fetch('/api/generate-cartoon-batch', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        sagaId: currentSelectedSagaId,
+                        voice: document.getElementById('cartoonVoiceSelect').value,
+                        privacyStatus: document.getElementById('cartoonPrivacySelect').value,
+                        autoUpload: true
+                    })
+                });
+                const data = await res.json();
+                trackerMsg.innerText = data.message || 'Batch generation active!';
+            } catch (e) {
+                trackerMsg.innerText = 'Error: ' + e.message;
+            } finally {
+                setTimeout(() => { tracker.style.display = 'none'; }, 6000);
+            }
+        }
+
+        // ================= VIRAL AI SHORTS =================
+        async function generateViralTrendShortNow() {
+            const topic = (document.getElementById('viralTopicInput').value || '').trim() || 'ISRO Space Station';
+            const tracker = document.getElementById('statusTracker');
+            const trackerMsg = document.getElementById('trackerMessage');
+            tracker.style.display = 'flex';
+            trackerMsg.innerText = `Step 1/3: Writing viral script & generating realistic visual artwork for "${topic}"...`;
+
+            try {
+                setTimeout(() => { trackerMsg.innerText = `Step 2/3: Synthesizing studio neural voiceover & sound effects...`; }, 4000);
+                setTimeout(() => { trackerMsg.innerText = `Step 3/3: Rendering 1080x1920 Short & publishing to YouTube...`; }, 12000);
+
+                const res = await fetch('/api/generate-ai-trend-short', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        topic,
+                        voice: document.getElementById('viralVoiceSelect').value,
+                        privacyStatus: document.getElementById('viralPrivacySelect').value,
+                        autoUpload: true
+                    })
+                });
+
+                const data = await res.json();
+                if (data.success) {
+                    trackerMsg.innerText = `Short Created for "${topic}"!`;
+                    if (data.videoPath) {
+                        playPreview(data.videoPath, data.title, true);
+                    }
+                    loadVideos();
+                } else {
+                    trackerMsg.innerText = data.error || 'Notice';
+                }
+            } catch (e) {
+                trackerMsg.innerText = 'Failed: ' + e.message;
+            } finally {
+                setTimeout(() => { tracker.style.display = 'none'; }, 6000);
+            }
+        }
+
+        // ================= INVESTIGATIVE DOC =================
+        async function generateDocumentaryShortNow() {
+            const topic = (document.getElementById('docTopicInput').value || '').trim() || 'Siliguri Corridor Geopolitics';
+            const tracker = document.getElementById('statusTracker');
+            const trackerMsg = document.getElementById('trackerMessage');
+            tracker.style.display = 'flex';
+            trackerMsg.innerText = `Synthesizing investigative documentary for "${topic}"...`;
+
+            try {
+                const res = await fetch('/api/generate-doc-short', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ topic, autoUpload: true })
+                });
+                const data = await res.json();
+                if (data.success) {
+                    trackerMsg.innerText = `Documentary Short Created!`;
+                    if (data.videoPath) playPreview(data.videoPath, data.title, true);
+                    loadVideos();
+                }
+            } catch (e) {
+                trackerMsg.innerText = 'Error: ' + e.message;
+            } finally {
+                setTimeout(() => { tracker.style.display = 'none'; }, 6000);
+            }
+        }
+
+        function escapeHtml(str) {
+            if (!str) return '';
+            return str.replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+        }
+        function escapeJs(str) {
+            if (!str) return '';
+            return str.replace(/'/g, "\\'").replace(/"/g, '\\"');
+        }
+
+        // Init
+        loadYouTubeStatus();
+        loadVideos();
+        loadCartoonSagas();
+        setInterval(loadVideos, 15000);
+        setInterval(loadYouTubeStatus, 30000);
+    </script>
+</body>
+</html>

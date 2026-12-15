@@ -1,0 +1,9 @@
+{
+  "mode": "viral_mix",
+  "region": "india",
+  "city": "",
+  "autoUpload": true,
+  "privacyStatus": "public",
+  "voice": "en-IN-PrabhatNeural",
+  "intervalHours": 6
+}

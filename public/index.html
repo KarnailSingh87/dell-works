@@ -1,0 +1,433 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>YT Studio • Topic to Video</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #141821;
+      --border: #232938;
+      --text: #eef1f7;
+      --muted: #8b95a8;
+      --accent: #6366f1;
+      --accent-hover: #4f46e5;
+      --success: #22c55e;
+      --danger: #ef4444;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .container {
+      max-width: 960px;
+      margin: 0 auto;
+      display: grid;
+      gap: 20px;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 16px 20px;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+    }
+    header h1 { font-size: 1.2rem; font-weight: 600; }
+    .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.85rem;
+      background: rgba(255,255,255,0.05);
+      border: 1px solid var(--border);
+      text-decoration: none;
+      color: var(--text);
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.ok { background: var(--success); }
+    .dot.err { background: var(--danger); }
+
+    .grid {
+      display: grid;
+      grid-template-columns: 360px 1fr;
+      gap: 20px;
+    }
+    @media (max-width: 800px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+    .card h2 { font-size: 1rem; font-weight: 600; }
+    label {
+      display: block;
+      font-size: 0.8rem;
+      color: var(--muted);
+      margin-bottom: 6px;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+    }
+    input, select {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #0e1118;
+      color: var(--text);
+      font-size: 0.95rem;
+      outline: none;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    button {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: none;
+      background: var(--accent);
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.15s;
+    }
+    button:hover:not(:disabled) { background: var(--accent-hover); }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+    .btn-success { background: #16a34a; }
+    .btn-success:hover:not(:disabled) { background: #15803d; }
+
+    .status {
+      font-size: 0.88rem;
+      color: var(--muted);
+      min-height: 20px;
+    }
+    .status.error { color: var(--danger); }
+    .status.ok { color: var(--success); }
+
+    video {
+      width: 100%;
+      max-height: 440px;
+      border-radius: 10px;
+      background: #000;
+      border: 1px solid var(--border);
+    }
+    .meta {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 0.9rem;
+    }
+    .meta-title { font-weight: 600; font-size: 1rem; }
+    .meta-desc { color: var(--muted); line-height: 1.4; white-space: pre-wrap; }
+    .empty {
+      color: var(--muted);
+      text-align: center;
+      padding: 48px 16px;
+      border: 1px dashed var(--border);
+      border-radius: 10px;
+      font-size: 0.92rem;
+    }
+    .recent-list {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+    .recent-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 12px;
+      background: #0e1118;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      cursor: pointer;
+      font-size: 0.88rem;
+    }
+    .recent-item:hover { border-color: var(--accent); }
+    .tag {
+      font-size: 0.75rem;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: rgba(255,255,255,0.08);
+      color: var(--muted);
+    }
+    .tag.uploaded { background: rgba(34,197,94,0.15); color: var(--success); }
+    a.yt-link { color: var(--success); font-weight: 600; }
+    .preview-area { display: flex; flex-direction: column; gap: 14px; }
+    .hidden { display: none; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>YT Studio • Topic to Video</h1>
+      <a id="ytBadge" class="badge" href="/auth/youtube">
+        <span id="ytDot" class="dot"></span>
+        <span id="ytText">Checking YouTube...</span>
+      </a>
+    </header>
+
+    <div class="grid">
+      <div class="card">
+        <h2>1. Generate Video</h2>
+        <div>
+          <label for="topic">Topic</label>
+          <input id="topic" type="text" placeholder="e.g. GTA 6 release, Space facts..." />
+        </div>
+        <div>
+          <label for="type">Format</label>
+          <select id="type">
+            <option value="short">YouTube Short (9:16)</option>
+            <option value="doc">Documentary Short (1–2 min)</option>
+          </select>
+        </div>
+        <div>
+          <label for="region">Region</label>
+          <select id="region">
+            <option value="global">Global</option>
+            <option value="india">India</option>
+            <option value="us">US</option>
+            <option value="uk">UK</option>
+          </select>
+        </div>
+        <div>
+          <label for="voice">VoiceOver Language</label>
+          <select id="voice">
+            <option value="en-US-AriaNeural">English (Female - Aria)</option>
+            <option value="hi-IN-SwaraNeural">Hindi (Female - Swara)</option>
+            <option value="en-IN-NeerjaNeural">Indian English (Female - Neerja)</option>
+          </select>
+        </div>
+        <div>
+          <label for="privacy">YouTube Privacy</label>
+          <select id="privacy">
+            <option value="public">Public</option>
+            <option value="unlisted">Unlisted</option>
+            <option value="private">Private</option>
+          </select>
+        </div>
+        <button id="generateBtn">Generate Video for Review</button>
+        <button id="directUploadBtn" class="btn-success">Generate &amp; Direct Upload to YouTube</button>
+        <div id="genStatus" class="status"></div>
+      </div>
+
+      <div class="card">
+        <h2>2. Review &amp; Upload</h2>
+        <div id="previewEmpty" class="empty">
+          Generate a video on the left (or pick a recent one below) to preview it here before uploading to YouTube.
+        </div>
+        <div id="previewArea" class="preview-area hidden">
+          <video id="videoPlayer" controls></video>
+          <div class="meta">
+            <div id="videoTitle" class="meta-title"></div>
+            <div id="videoDesc" class="meta-desc"></div>
+          </div>
+          <button id="uploadBtn" class="btn-success">Upload to YouTube</button>
+          <div id="uploadStatus" class="status"></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <h2>Recent Videos</h2>
+      <div id="recentList" class="recent-list">
+        <div class="status">Loading recent videos...</div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const topicEl = document.getElementById('topic');
+    const typeEl = document.getElementById('type');
+    const regionEl = document.getElementById('region');
+    const voiceEl = document.getElementById('voice');
+    const privacyEl = document.getElementById('privacy');
+    const generateBtn = document.getElementById('generateBtn');
+    const directUploadBtn = document.getElementById('directUploadBtn');
+    const genStatus = document.getElementById('genStatus');
+
+    const previewEmpty = document.getElementById('previewEmpty');
+    const previewArea = document.getElementById('previewArea');
+    const videoPlayer = document.getElementById('videoPlayer');
+    const videoTitle = document.getElementById('videoTitle');
+    const videoDesc = document.getElementById('videoDesc');
+    const uploadBtn = document.getElementById('uploadBtn');
+    const uploadStatus = document.getElementById('uploadStatus');
+    const recentList = document.getElementById('recentList');
+
+    let currentVideo = null;
+
+    async function checkYouTubeStatus() {
+      try {
+        const res = await fetch('/api/youtube/status');
+        const data = await res.json();
+        const dot = document.getElementById('ytDot');
+        const text = document.getElementById('ytText');
+        const badge = document.getElementById('ytBadge');
+        if (data.connected || data.authenticated) {
+          dot.className = 'dot ok';
+          text.textContent = 'YouTube Connected';
+          badge.removeAttribute('href');
+        } else {
+          dot.className = 'dot err';
+          text.textContent = 'Connect YouTube';
+        }
+      } catch {
+        document.getElementById('ytText').textContent = 'YouTube Status Unknown';
+      }
+    }
+
+    function showPreview(video) {
+      currentVideo = video;
+      previewEmpty.classList.add('hidden');
+      previewArea.classList.remove('hidden');
+      const src = video.videoPath || (video.filename ? `/uploads/${video.filename}` : '');
+      videoPlayer.src = src;
+      videoTitle.textContent = video.title || video.videoId || 'Generated Video';
+      videoDesc.textContent = video.description || '';
+      uploadStatus.className = 'status';
+      if (video.shortsUrl) {
+        uploadStatus.className = 'status ok';
+        uploadStatus.innerHTML = `Already uploaded: <a class="yt-link" href="${video.shortsUrl}" target="_blank">${video.shortsUrl}</a>`;
+        uploadBtn.disabled = true;
+        uploadBtn.textContent = 'Uploaded to YouTube';
+      } else {
+        uploadStatus.textContent = '';
+        uploadBtn.disabled = !video.videoId;
+        uploadBtn.textContent = 'Upload to YouTube';
+      }
+    }
+
+    async function loadRecentVideos() {
+      try {
+        const res = await fetch('/videos');
+        const data = await res.json();
+        const items = Array.isArray(data) ? data : (data.videos || []);
+        if (!items.length) {
+          recentList.innerHTML = '<div class="status">No videos generated yet.</div>';
+          return;
+        }
+        recentList.innerHTML = '';
+        items.slice(0, 8).forEach(v => {
+          const el = document.createElement('div');
+          el.className = 'recent-item';
+          const isUploaded = v.status === 'uploaded' || !!v.shortsUrl;
+          el.innerHTML = `
+            <span>${v.title || v.videoId || v.videoPath}</span>
+            <span class="tag ${isUploaded ? 'uploaded' : ''}">${isUploaded ? 'Uploaded' : 'Ready to review'}</span>
+          `;
+          el.onclick = () => showPreview(v);
+          recentList.appendChild(el);
+        });
+      } catch {
+        recentList.innerHTML = '<div class="status error">Failed to load recent videos.</div>';
+      }
+    }
+
+    async function runGeneration(autoUpload) {
+      const topic = topicEl.value.trim();
+      if (!topic) {
+        genStatus.className = 'status error';
+        genStatus.textContent = 'Please enter a topic.';
+        return;
+      }
+      generateBtn.disabled = true;
+      directUploadBtn.disabled = true;
+      genStatus.className = 'status';
+      genStatus.textContent = autoUpload
+        ? 'Generating & uploading directly to YouTube... (30–90s)'
+        : 'Generating video... this may take 30–90 seconds.';
+
+      const isDoc = typeEl.value === 'doc';
+      const endpoint = isDoc ? '/api/generate-doc-short' : '/api/generate-keyword-short';
+      const payload = isDoc
+        ? { topic, voice: voiceEl.value, autoUpload, privacyStatus: privacyEl.value }
+        : { keyword: topic, region: regionEl.value, voice: voiceEl.value, autoUpload, privacyStatus: privacyEl.value };
+
+      try {
+        const res = await fetch(endpoint, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok || data.success === false) {
+          throw new Error(data.error || 'Generation failed');
+        }
+        const videoObj = data.video || data;
+        if (autoUpload && (videoObj.shortsUrl || data.uploadResult?.url)) {
+          const url = videoObj.shortsUrl || data.uploadResult.url;
+          genStatus.className = 'status ok';
+          genStatus.innerHTML = `Uploaded! <a class="yt-link" href="${url}" target="_blank">${url}</a>`;
+        } else {
+          genStatus.className = 'status ok';
+          genStatus.textContent = 'Video ready! Review it on the right.';
+        }
+        showPreview(videoObj);
+        loadRecentVideos();
+      } catch (err) {
+        genStatus.className = 'status error';
+        genStatus.textContent = err.message;
+      } finally {
+        generateBtn.disabled = false;
+        directUploadBtn.disabled = false;
+      }
+    }
+
+    generateBtn.onclick = () => runGeneration(false);
+    directUploadBtn.onclick = () => runGeneration(true);
+
+    uploadBtn.onclick = async () => {
+      if (!currentVideo || !currentVideo.videoId) return;
+      uploadBtn.disabled = true;
+      uploadStatus.className = 'status';
+      uploadStatus.textContent = 'Uploading to YouTube...';
+
+      try {
+        const res = await fetch(`/api/upload-video/${encodeURIComponent(currentVideo.videoId)}`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ privacyStatus: privacyEl.value })
+        });
+        const data = await res.json();
+        if (!res.ok || !data.success) {
+          throw new Error(data.error || 'Upload failed');
+        }
+        const url = data.uploadResult?.url || '';
+        uploadStatus.className = 'status ok';
+        uploadStatus.innerHTML = url
+          ? `Uploaded! <a class="yt-link" href="${url}" target="_blank">${url}</a>`
+          : 'Uploaded to YouTube!';
+        uploadBtn.textContent = 'Uploaded to YouTube';
+        loadRecentVideos();
+      } catch (err) {
+        uploadStatus.className = 'status error';
+        uploadStatus.textContent = err.message;
+        uploadBtn.disabled = false;
+      }
+    };
+
+    checkYouTubeStatus();
+    loadRecentVideos();
+  </script>
+</body>
+</html>
