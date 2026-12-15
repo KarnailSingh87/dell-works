@@ -19,10 +19,12 @@ const logger = winston.createLogger({
     winston.format.json()
   ),
   defaultMeta: { service: 'yt-automation' },
-  transports: [
-    new winston.transports.File({ filename: path.join('logs', 'error.log'), level: 'error' }),
-    new winston.transports.File({ filename: path.join('logs', 'combined.log') })
-  ]
+  transports: process.env.VERCEL
+    ? [new winston.transports.Console()]
+    : [
+        new winston.transports.File({ filename: path.join('logs', 'error.log'), level: 'error' }),
+        new winston.transports.File({ filename: path.join('logs', 'combined.log') })
+      ]
 });
 
 if (process.env.NODE_ENV !== 'production') {

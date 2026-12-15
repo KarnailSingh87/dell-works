@@ -31,10 +31,14 @@ app.use(express.json());
 app.use(express.static('public'));
 app.use('/uploads', express.static(path.resolve('uploads')));
 
-// Ensure required directories exist
-['uploads', 'temp', 'logs'].forEach(dir => {
-  if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
-});
+// Ensure required directories exist (skip/ignore on read-only serverless filesystems like Vercel)
+if (!process.env.VERCEL) {
+  ['uploads', 'temp', 'logs'].forEach(dir => {
+    try {
+      if (!fs.existsSync(dir)) fs.mkdirSync(dir, { recursive: true });
+    } catch (_) {}
+  });
+}
 
 // Settings file persistence
 const SETTINGS_FILE = path.resolve('automation_settings.json');
